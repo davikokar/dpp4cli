@@ -54,11 +54,12 @@ msbuild src\dpp4cli.csproj /p:Configuration=Release /p:Platform=x64
 The executable is generated in `src\bin\Release\dpp4cli.exe`.
 
 The three Canon managed DLLs (`DapServiceFramework.dll`, `DapCommon.dll`,
-`DapStrings.dll`) are stored in `src\lib\` and are automatically copied next
-to the exe at every build. The native engine (`DppMWare.dll` and its
-dependencies) is loaded at runtime from the DPP4 installation folder —
-no recompile needed if DPP4 is reinstalled to a different location;
-just update `dpp4cli.config`.
+`DapStrings.dll`) in `src\lib\` are only used at compile time and are not
+copied next to the exe. At runtime, both these managed DLLs and the native
+engine (`DppMWare.dll` and its dependencies) are loaded from the configured
+DPP4 installation folder, so upgrading DPP4 or moving it to another location
+does not require a recompile; just update `dpp4dir` in `dpp4cli.exe.config`
+(or pass `--dpp4dir`).
 
 ---
 
@@ -112,24 +113,21 @@ dpp4cli --recipe <file.dr4> --outdir <folder> [options] file1.CR3 file2.CR3 ...
 
 ```cmd
 :: Single file
-dpp4cli --recipe portrait.dr4 --outdir C:\export IMG_001.CR3
+dpp4cli --recipe portrait.dr4 --outputdir C:\export IMG_001.CR3
 
 :: Multiple files
-dpp4cli --recipe portrait.dr4 --outdir C:\export IMG_001.CR3 IMG_002.CR3 IMG_003.CR3
+dpp4cli --recipe portrait.dr4 --outputdir C:\export IMG_001.CR3 IMG_002.CR3 IMG_003.CR3
 
 :: With suffix and quality
-dpp4cli --recipe params.dr4 --outdir C:\export --suffix _edit --quality 95 IMG_001.CR3 IMG_002.CR3
+dpp4cli --recipe params.dr4 --outputdir C:\export --suffix _edit --quality 95 IMG_001.CR3 IMG_002.CR3
 
-:: PowerShell — convert all CR3 files in a folder
-dpp4cli --recipe params.dr4 --outdir C:\export (Get-Item C:\raw\*.CR3)
-
-:: cmd.exe — using a for loop
-for %f in (C:\raw\*.CR3) do dpp4cli --recipe params.dr4 --outdir C:\export %f
+:: Convert all CR3 files in a folder
+dpp4cli --recipe params.dr4 --outputdir C:\export --inputdir C:\raw
 ```
 
 ### Output naming
 
-For each input file `<name>.<ext>` the output will be `<outdir>\<name><suffix>.jpg`.
+For each input file `<name>.<ext>` the output will be `<outputdir>\<name><suffix>.jpg`.
 
 | Input | Suffix | Output |
 |-------|--------|--------|

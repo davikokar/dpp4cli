@@ -4,6 +4,7 @@
 using System;
 using System.Configuration;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -43,6 +44,9 @@ namespace DPP4Cli
         [STAThread]
         private static void Main(string[] args)
         {
+            // Must be registered before any Canon type is touched.
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveFromDpp4Dir;
+
             AttachConsole(AttachParentProcess);
             Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -180,6 +184,19 @@ namespace DPP4Cli
             string dpp4dir = ConfigurationManager.AppSettings["dpp4dir"];
             if (!string.IsNullOrWhiteSpace(dpp4dir))
                 Dpp4InstallDir = dpp4dir;
+        }
+
+        // ------------------------------------------------------------------
+        //  Managed assembly resolution
+        // ------------------------------------------------------------------
+
+        // Canon assemblies are not strong-named, so whatever version is installed
+        // in the DPP4 folder is loaded, keeping it in sync with the native DppMWare.dll.
+        private static Assembly ResolveFromDpp4Dir(object sender, ResolveEventArgs e)
+        {
+            string name = new AssemblyName(e.Name).Name;
+            string path = Path.Combine(Dpp4InstallDir, name + ".dll");
+            return File.Exists(path) ? Assembly.LoadFrom(path) : null;
         }
 
         // ------------------------------------------------------------------

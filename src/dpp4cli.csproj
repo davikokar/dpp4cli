@@ -33,25 +33,24 @@
   </PropertyGroup>
 
   <!--
-    References to the Canon managed DLLs stored locally in lib/.
-    These are the .NET assemblies; they do NOT contain native code.
-    The native engine (DppMWare.dll and its dependencies) is loaded
-    at runtime from the DPP4 installation folder via the PATH trick
-    in Program.PrependDpp4DirToPath() — no recompile needed if DPP4
-    is reinstalled to a different location, just update dpp4cli.config.
+    Compile-time references to the Canon managed DLLs stored locally in lib/.
+    They are NOT copied to the output: at runtime they are loaded from the
+    DPP4 installation folder (Program.ResolveFromDpp4Dir), together with the
+    native engine (DppMWare.dll) via Program.PrependDpp4DirToPath(), so the
+    exe keeps working after a DPP4 upgrade without recompiling.
   -->
   <ItemGroup>
     <Reference Include="DapServiceFramework">
       <HintPath>lib\DapServiceFramework.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="DapCommon">
       <HintPath>lib\DapCommon.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="DapStrings">
       <HintPath>lib\DapStrings.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
   </ItemGroup>
 
